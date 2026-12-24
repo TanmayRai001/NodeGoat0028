@@ -69,7 +69,11 @@ const index = (app, db) => {
     // Handle redirect for learning resources link
     app.get("/learn", isLoggedIn, (req, res) => {
         // Insecure way to handle redirects by taking redirect url from query string
-        return res.redirect(req.query.url);
+        // Other sites this app links to. Everything else must be a path on this site.
+        const allowedRedirects = ["https://www.khanacademy.org/economics-finance-domain/core-finance/investment-vehicles-tutorial/ira-401ks/v/traditional-iras"];
+        // Paths such as "/account" are fine: "//evil.example" and "/\evil.example" are other sites.
+        const redirectTarget = String(req.query.url);
+        return res.redirect(allowedRedirects.includes(redirectTarget) || /^\/(?![\/\\])[^\x00-\x20\x7f]*$/.test(redirectTarget) ? redirectTarget : "/");
     });
 
     // Research Page
